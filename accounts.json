@@ -1,0 +1,12 @@
+[
+  {"name": "Andrei Popescu", "iban": "RO49NRTH0000000000000001", "balance": 12450.75, "currency": "RON"},
+  {"name": "Maria Ionescu", "iban": "RO12NRTH0000000000000002", "balance": 3280.10, "currency": "RON"},
+  {"name": "Elena Dumitrescu", "iban": "RO77NRTH0000000000000003", "balance": 48900.00, "currency": "RON"},
+  {"name": "Mihai Stan", "iban": "RO35NRTH0000000000000004", "balance": 150.25, "currency": "RON"},
+  {"name": "Ioana Gheorghe", "iban": "RO08NRTH0000000000000005", "balance": 76320.40, "currency": "RON"},
+  {"name": "Radu Constantin", "iban": "RO63NRTH0000000000000006", "balance": 0.00, "currency": "RON"},
+  {"name": "Cristina Marin", "iban": "RO51NRTH0000000000000007", "balance": 9875.55, "currency": "RON"},
+  {"name": "Alexandru Tudor", "iban": "RO29NRTH0000000000000008", "balance": 215000.00, "currency": "RON"},
+  {"name": "Ana Munteanu", "iban": "RO94NRTH0000000000000009", "balance": 1999.99, "currency": "RON"},
+  {"name": "Vlad Dobre", "iban": "RO46NRTH0000000000000010", "balance": 530.60, "currency": "RON"}
+]
