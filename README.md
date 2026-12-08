@@ -3,13 +3,22 @@
 `GET /balance?name=<full name>` returns `{"balance": 12450.75, "currency": "RON"}`, or 404 if the name is unknown.
 Names are case-insensitive. Mock data lives in `accounts.json`. Interactive docs are at `/docs`.
 
-`GET /transactions?name=<full name>&limit=20&offset=0` returns `{"total": 16, "transactions": [...]}`, newest first
-(`limit` 1-100, default 20). Each transaction has `id`, `date`, `type` (`incoming_transfer`, `outgoing_transfer`, `fee`,
-`interest`), signed `amount`, `currency`, `counterparty`, `description`, `method` (`internal`, `standard`, `instant`,
-`swift`, or null) and `balance_after`. Amounts are signed (negative = money out) and the history always adds up to the
-account's current balance.
+| Endpoint | What it does |
+|---|---|
+| `GET /health` | Health check (the only endpoint without auth) |
+| `GET /balance?name=` | Balance and currency |
+| `GET /account?name=` | IBAN, BIC, balance, opening date, transaction count |
+| `GET /transactions?name=&limit=&offset=&type=&date_from=&date_to=` | Transaction history, newest first, with filters |
+| `GET /transactions/{id}?name=` | One transaction |
+| `GET /transactions-summary?name=&date_from=&date_to=` | Totals in, out, fees and interest |
+| `POST /transfers/quote` | Stateless check of fee, limits and balance for a transfer (nothing is sent) |
+| `GET /fees` | Price list, transfer limits and interest terms |
 
-Both endpoints require HTTP Basic auth. Set the environment variable `BANK_API_PASSWORD` (required; the app won't start
+Transaction amounts are signed (negative = money out) and each history adds up to the account's current balance.
+The full contract is in `openapi.json` (also served live at `/openapi.json`, with Swagger UI at `/docs`).
+Regenerate it after changing the API with `python export_openapi.py` (needs `fastapi` installed).
+
+All endpoints except `/health` require HTTP Basic auth. Set the environment variable `BANK_API_PASSWORD` (required; the app won't start
 without it) and optionally `BANK_API_USER` (defaults to `admin`). Without credentials the API returns 401.
 
 ## Deploy on Vercel

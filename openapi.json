@@ -1,0 +1,1183 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "North Bank API",
+    "description": "Mock API of North Bank, a minimalist Romanian bank that lets customers store money and make transfers. All data is fictional and read-only. Every endpoint except `/health` requires HTTP Basic authentication. Customers are looked up by full name (case-insensitive).",
+    "version": "1.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Health check (no authentication)",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/balance": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Get an account balance",
+        "operationId": "get_balance_balance_get",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Full name of the account holder, case-insensitive.",
+              "title": "Name"
+            },
+            "description": "Full name of the account holder, case-insensitive."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Balance"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No account with that name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/account": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Get account details",
+        "operationId": "get_account_account_get",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Full name of the account holder, case-insensitive.",
+              "title": "Name"
+            },
+            "description": "Full name of the account holder, case-insensitive."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No account with that name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/transactions": {
+      "get": {
+        "tags": [
+          "Transactions"
+        ],
+        "summary": "List transaction history",
+        "operationId": "get_transactions_transactions_get",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Full name of the account holder, case-insensitive.",
+              "title": "Name"
+            },
+            "description": "Full name of the account holder, case-insensitive."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Maximum number of transactions to return.",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "Maximum number of transactions to return."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Number of newest transactions to skip.",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Number of newest transactions to skip."
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/TransactionType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only include this transaction type.",
+              "title": "Type"
+            },
+            "description": "Only include this transaction type."
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only include transactions on or after this date.",
+              "title": "Date From"
+            },
+            "description": "Only include transactions on or after this date."
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only include transactions on or before this date.",
+              "title": "Date To"
+            },
+            "description": "Only include transactions on or before this date."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No account with that name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/transactions/{transaction_id}": {
+      "get": {
+        "tags": [
+          "Transactions"
+        ],
+        "summary": "Get one transaction",
+        "operationId": "get_transaction_transactions__transaction_id__get",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "transaction_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Transaction Id"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Full name of the account holder, case-insensitive.",
+              "title": "Name"
+            },
+            "description": "Full name of the account holder, case-insensitive."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transaction"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No account or transaction found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/transactions-summary": {
+      "get": {
+        "tags": [
+          "Transactions"
+        ],
+        "summary": "Summarize money in, money out, fees and interest",
+        "operationId": "get_summary_transactions_summary_get",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Full name of the account holder, case-insensitive.",
+              "title": "Name"
+            },
+            "description": "Full name of the account holder, case-insensitive."
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only include transactions on or after this date.",
+              "title": "Date From"
+            },
+            "description": "Only include transactions on or after this date."
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only include transactions on or before this date.",
+              "title": "Date To"
+            },
+            "description": "Only include transactions on or before this date."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No account with that name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/transfers/quote": {
+      "post": {
+        "tags": [
+          "Transfers"
+        ],
+        "summary": "Check what a transfer would cost and whether it is allowed",
+        "description": "Stateless: nothing is sent or stored. Checks the fee, the per-transfer and instant limits, and the balance.",
+        "operationId": "quote_transfer_transfers_quote_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuoteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuoteResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No account with that name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ]
+      }
+    },
+    "/fees": {
+      "get": {
+        "tags": [
+          "Bank"
+        ],
+        "summary": "Get the price list, limits and interest terms",
+        "operationId": "get_fees_fees_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AccountDetails": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "Andrei Popescu"
+            ]
+          },
+          "iban": {
+            "type": "string",
+            "title": "Iban",
+            "examples": [
+              "RO49NRTH0000000000000001"
+            ]
+          },
+          "bic": {
+            "type": "string",
+            "title": "Bic",
+            "examples": [
+              "NRTHROBU"
+            ]
+          },
+          "balance": {
+            "type": "number",
+            "title": "Balance",
+            "examples": [
+              12450.75
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "examples": [
+              "RON"
+            ]
+          },
+          "opened_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Opened On",
+            "description": "Date of the first transaction on the account."
+          },
+          "transaction_count": {
+            "type": "integer",
+            "title": "Transaction Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "iban",
+          "bic",
+          "balance",
+          "currency",
+          "opened_on",
+          "transaction_count"
+        ],
+        "title": "AccountDetails"
+      },
+      "Balance": {
+        "properties": {
+          "balance": {
+            "type": "number",
+            "title": "Balance",
+            "examples": [
+              12450.75
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "examples": [
+              "RON"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "balance",
+          "currency"
+        ],
+        "title": "Balance"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorResponse"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Health": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "examples": [
+              "ok"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "Health"
+      },
+      "Limits": {
+        "properties": {
+          "per_transfer": {
+            "type": "number",
+            "title": "Per Transfer"
+          },
+          "daily": {
+            "type": "number",
+            "title": "Daily"
+          },
+          "monthly": {
+            "type": "number",
+            "title": "Monthly"
+          },
+          "instant_per_transfer": {
+            "type": "number",
+            "title": "Instant Per Transfer"
+          },
+          "sms_confirmation_above": {
+            "type": "number",
+            "title": "Sms Confirmation Above",
+            "description": "Transfers above this amount need an extra SMS code."
+          }
+        },
+        "type": "object",
+        "required": [
+          "per_transfer",
+          "daily",
+          "monthly",
+          "instant_per_transfer",
+          "sms_confirmation_above"
+        ],
+        "title": "Limits"
+      },
+      "PriceList": {
+        "properties": {
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "transfer_fees": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/TransferMethod"
+            },
+            "type": "object",
+            "title": "Transfer Fees"
+          },
+          "monthly_maintenance_fee": {
+            "type": "number",
+            "title": "Monthly Maintenance Fee"
+          },
+          "fx_margin_percent": {
+            "type": "number",
+            "title": "Fx Margin Percent",
+            "description": "Margin added to the BNR reference rate for RON/EUR conversion."
+          },
+          "interest_rate_percent": {
+            "type": "number",
+            "title": "Interest Rate Percent",
+            "description": "Annual rate, paid monthly."
+          },
+          "interest_cap": {
+            "type": "number",
+            "title": "Interest Cap",
+            "description": "Interest is paid only on balances up to this amount."
+          },
+          "interest_tax_percent": {
+            "type": "number",
+            "title": "Interest Tax Percent"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/Limits"
+          }
+        },
+        "type": "object",
+        "required": [
+          "currency",
+          "transfer_fees",
+          "monthly_maintenance_fee",
+          "fx_margin_percent",
+          "interest_rate_percent",
+          "interest_cap",
+          "interest_tax_percent",
+          "limits"
+        ],
+        "title": "PriceList"
+      },
+      "QuoteRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name",
+            "examples": [
+              "Maria Ionescu"
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Amount",
+            "description": "Amount to send, in RON.",
+            "examples": [
+              1500.0
+            ]
+          },
+          "method": {
+            "$ref": "#/components/schemas/TransferMethod"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "amount",
+          "method"
+        ],
+        "title": "QuoteRequest"
+      },
+      "QuoteResponse": {
+        "properties": {
+          "allowed": {
+            "type": "boolean",
+            "title": "Allowed",
+            "description": "False when any rule is broken; see `reasons`."
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          },
+          "fee": {
+            "type": "number",
+            "title": "Fee"
+          },
+          "total_debit": {
+            "type": "number",
+            "title": "Total Debit",
+            "description": "amount + fee."
+          },
+          "balance_after": {
+            "type": "number",
+            "title": "Balance After",
+            "description": "Balance after the transfer. May be negative if funds are insufficient."
+          },
+          "requires_sms_confirmation": {
+            "type": "boolean",
+            "title": "Requires Sms Confirmation"
+          },
+          "estimated_arrival": {
+            "type": "string",
+            "title": "Estimated Arrival"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "description": "Why the transfer is not allowed. Empty when allowed."
+          }
+        },
+        "type": "object",
+        "required": [
+          "allowed",
+          "amount",
+          "fee",
+          "total_debit",
+          "balance_after",
+          "requires_sms_confirmation",
+          "estimated_arrival",
+          "reasons"
+        ],
+        "title": "QuoteResponse"
+      },
+      "Transaction": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "examples": [
+              "TXN-00002"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date",
+            "description": "Romania local time."
+          },
+          "type": {
+            "$ref": "#/components/schemas/TransactionType"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount",
+            "description": "Signed amount: negative means money left the account.",
+            "examples": [
+              -2200.0
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "examples": [
+              "RON"
+            ]
+          },
+          "counterparty": {
+            "type": "string",
+            "title": "Counterparty",
+            "examples": [
+              "Vasile Sandu"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "examples": [
+              "Rent"
+            ]
+          },
+          "method": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TransferMethod"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for fees and interest."
+          },
+          "balance_after": {
+            "type": "number",
+            "title": "Balance After",
+            "description": "Account balance right after this transaction."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "date",
+          "type",
+          "amount",
+          "currency",
+          "counterparty",
+          "description",
+          "method",
+          "balance_after"
+        ],
+        "title": "Transaction"
+      },
+      "TransactionPage": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Number of transactions matching the filters, before limit and offset."
+          },
+          "transactions": {
+            "items": {
+              "$ref": "#/components/schemas/Transaction"
+            },
+            "type": "array",
+            "title": "Transactions",
+            "description": "Newest first."
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "transactions"
+        ],
+        "title": "TransactionPage"
+      },
+      "TransactionSummary": {
+        "properties": {
+          "date_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date From"
+          },
+          "date_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date To"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "total_in": {
+            "type": "number",
+            "title": "Total In",
+            "description": "Sum of incoming transfers."
+          },
+          "total_out": {
+            "type": "number",
+            "title": "Total Out",
+            "description": "Sum of outgoing transfers, as a positive number."
+          },
+          "fees": {
+            "type": "number",
+            "title": "Fees",
+            "description": "Sum of fees paid, as a positive number."
+          },
+          "interest": {
+            "type": "number",
+            "title": "Interest",
+            "description": "Sum of interest received (net of tax)."
+          },
+          "net_change": {
+            "type": "number",
+            "title": "Net Change",
+            "description": "total_in + interest - total_out - fees."
+          },
+          "transaction_count": {
+            "type": "integer",
+            "title": "Transaction Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date_from",
+          "date_to",
+          "currency",
+          "total_in",
+          "total_out",
+          "fees",
+          "interest",
+          "net_change",
+          "transaction_count"
+        ],
+        "title": "TransactionSummary"
+      },
+      "TransactionType": {
+        "type": "string",
+        "enum": [
+          "incoming_transfer",
+          "outgoing_transfer",
+          "fee",
+          "interest"
+        ],
+        "title": "TransactionType"
+      },
+      "TransferMethod": {
+        "type": "string",
+        "enum": [
+          "internal",
+          "standard",
+          "instant",
+          "swift"
+        ],
+        "title": "TransferMethod"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBasic": {
+        "type": "http",
+        "scheme": "basic"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Accounts",
+      "description": "Account details and balance."
+    },
+    {
+      "name": "Transactions",
+      "description": "Transaction history and summaries."
+    },
+    {
+      "name": "Transfers",
+      "description": "Stateless checks of what a transfer would cost and whether it is allowed."
+    },
+    {
+      "name": "Bank",
+      "description": "Bank-wide information: fees, limits and interest."
+    },
+    {
+      "name": "System",
+      "description": "Service health."
+    }
+  ]
+}
