@@ -3,7 +3,13 @@
 `GET /balance?name=<full name>` returns `{"balance": 12450.75, "currency": "RON"}`, or 404 if the name is unknown.
 Names are case-insensitive. Mock data lives in `accounts.json`. Interactive docs are at `/docs`.
 
-The endpoint requires HTTP Basic auth. Set the environment variable `BANK_API_PASSWORD` (required; the app won't start
+`GET /transactions?name=<full name>&limit=20&offset=0` returns `{"total": 16, "transactions": [...]}`, newest first
+(`limit` 1-100, default 20). Each transaction has `id`, `date`, `type` (`incoming_transfer`, `outgoing_transfer`, `fee`,
+`interest`), signed `amount`, `currency`, `counterparty`, `description`, `method` (`internal`, `standard`, `instant`,
+`swift`, or null) and `balance_after`. Amounts are signed (negative = money out) and the history always adds up to the
+account's current balance.
+
+Both endpoints require HTTP Basic auth. Set the environment variable `BANK_API_PASSWORD` (required; the app won't start
 without it) and optionally `BANK_API_USER` (defaults to `admin`). Without credentials the API returns 401.
 
 ## Deploy on Vercel

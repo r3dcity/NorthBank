@@ -31,10 +31,29 @@ def load_accounts() -> list[dict]:
         return json.load(f)
 
 
-@app.get("/balance", dependencies=[Depends(require_auth)])
-def get_balance(name: str = Query(..., min_length=1, description="Full name of the account holder")):
+def find_account(name: str) -> dict:
     wanted = " ".join(name.split()).casefold()
     for account in load_accounts():
         if account["name"].casefold() == wanted:
-            return {"balance": account["balance"], "currency": account["currency"]}
+            return account
     raise HTTPException(status_code=404, detail=f"No account found for '{name}'")
+
+
+@app.get("/balance", dependencies=[Depends(require_auth)])
+def get_balance(name: str = Query(..., min_length=1, description="Full name of the account holder")):
+    account = find_account(name)
+    return {"balance": account["balance"], "currency": account["currency"]}
+
+
+@app.get("/transactions", dependencies=[Depends(require_auth)])
+def get_transactions(
+    name: str = Query(..., min_length=1, description="Full name of the account holder"),
+    limit: int = Query(20, ge=1, le=100, description="Maximum number of transactions to return"),
+    offset: int = Query(0, ge=0, description="Number of newest transactions to skip"),
+):
+    account = find_account(name)
+    newest_first = sorted(account["transactions"], key=lambda t: (t["date"], t["id"]), reverse=True)
+    return {
+        "total": len(newest_first),
+        "transactions": newest_first[offset : offset + limit],
+    }
