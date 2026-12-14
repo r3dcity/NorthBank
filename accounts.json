@@ -2,7 +2,7 @@
   {
     "name": "Andrei Popescu",
     "iban": "RO49NRTH0000000000000001",
-    "balance": 12450.75,
+    "balance": 12438.75,
     "currency": "RON",
     "transactions": [
       {
@@ -180,13 +180,46 @@
         "description": "Monthly interest (net of 10% tax)",
         "method": null,
         "balance_after": 12450.75
+      },
+      {
+        "id": "TXN-00141",
+        "date": "2026-12-08T16:27:37",
+        "type": "incoming_transfer",
+        "amount": 100.0,
+        "currency": "RON",
+        "counterparty": "Simulated top-up",
+        "description": "Top-up (simulated)",
+        "method": "internal",
+        "balance_after": 12550.75
+      },
+      {
+        "id": "TXN-00142",
+        "date": "2026-12-08T16:28:53",
+        "type": "outgoing_transfer",
+        "amount": -110.0,
+        "currency": "RON",
+        "counterparty": "Maria Ionescu",
+        "description": "Transfer",
+        "method": "instant",
+        "balance_after": 12440.75
+      },
+      {
+        "id": "TXN-00143",
+        "date": "2026-12-08T16:28:53",
+        "type": "fee",
+        "amount": -2.0,
+        "currency": "RON",
+        "counterparty": "North Bank",
+        "description": "Instant transfer fee",
+        "method": null,
+        "balance_after": 12438.75
       }
     ]
   },
   {
     "name": "Maria Ionescu",
     "iban": "RO12NRTH0000000000000002",
-    "balance": 3280.1,
+    "balance": 3390.1,
     "currency": "RON",
     "transactions": [
       {
@@ -397,6 +430,17 @@
         "description": "Monthly interest (net of 10% tax)",
         "method": null,
         "balance_after": 3280.1
+      },
+      {
+        "id": "TXN-00144",
+        "date": "2026-12-08T16:28:53",
+        "type": "incoming_transfer",
+        "amount": 110.0,
+        "currency": "RON",
+        "counterparty": "Andrei Popescu",
+        "description": "Transfer",
+        "method": "instant",
+        "balance_after": 3390.1
       }
     ]
   },

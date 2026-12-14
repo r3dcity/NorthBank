@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "North Bank API",
-    "description": "Mock API of North Bank, a minimalist Romanian bank that lets customers store money and make transfers. All data is fictional and read-only. Every endpoint except `/health` requires HTTP Basic authentication. Customers are looked up by full name (case-insensitive).",
+    "description": "Mock API of North Bank, a minimalist Romanian bank that lets customers store money and make transfers. All data is fictional. Every endpoint except `/health` requires HTTP Basic authentication. The admin account can read every customer (looked up by full name, case-insensitive). Customers sign in with their own username and password and can only use the `/me` endpoints.",
     "version": "1.1.0"
   },
   "paths": {
@@ -25,6 +25,548 @@
             }
           }
         }
+      }
+    },
+    "/whoami": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Who am I signed in as (admin or customer)",
+        "operationId": "whoami_whoami_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Principal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ]
+      }
+    },
+    "/fees": {
+      "get": {
+        "tags": [
+          "Bank"
+        ],
+        "summary": "Get the price list, limits and interest terms",
+        "operationId": "get_fees_fees_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ]
+      }
+    },
+    "/me/account": {
+      "get": {
+        "tags": [
+          "Customer"
+        ],
+        "summary": "Your account details",
+        "operationId": "my_account_me_account_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Wrong kind of account for this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ]
+      }
+    },
+    "/me/transactions": {
+      "get": {
+        "tags": [
+          "Customer"
+        ],
+        "summary": "Your transaction history",
+        "operationId": "my_transactions_me_transactions_get",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/TransactionType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Type"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only include transactions on or after this date.",
+              "title": "Date From"
+            },
+            "description": "Only include transactions on or after this date."
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only include transactions on or before this date.",
+              "title": "Date To"
+            },
+            "description": "Only include transactions on or before this date."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Wrong kind of account for this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/transactions-summary": {
+      "get": {
+        "tags": [
+          "Customer"
+        ],
+        "summary": "Your money in, out, fees and interest",
+        "operationId": "my_summary_me_transactions_summary_get",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only include transactions on or after this date.",
+              "title": "Date From"
+            },
+            "description": "Only include transactions on or after this date."
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only include transactions on or before this date.",
+              "title": "Date To"
+            },
+            "description": "Only include transactions on or before this date."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Wrong kind of account for this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/deposit": {
+      "post": {
+        "tags": [
+          "Customer"
+        ],
+        "summary": "Add fictional money to your balance (simulated top-up)",
+        "operationId": "deposit_me_deposit_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepositRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transaction"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Wrong kind of account for this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ]
+      }
+    },
+    "/me/transfers": {
+      "post": {
+        "tags": [
+          "Customer"
+        ],
+        "summary": "Send money to another North Bank account",
+        "description": "Debits you (amount + fee) and credits the recipient immediately. Recipients are identified by IBAN.",
+        "operationId": "make_transfer_me_transfers_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Wrong kind of account for this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No account with that IBAN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Transfer not allowed (limits, funds, own account).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ]
+      }
+    },
+    "/accounts": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "List all accounts (admin overview)",
+        "operationId": "list_accounts_accounts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AccountListItem"
+                  },
+                  "type": "array",
+                  "title": "Response List Accounts Accounts Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Wrong kind of account for this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ]
       }
     },
     "/balance": {
@@ -66,6 +608,16 @@
           },
           "401": {
             "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Wrong kind of account for this endpoint.",
             "content": {
               "application/json": {
                 "schema": {
@@ -136,6 +688,16 @@
           },
           "401": {
             "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Wrong kind of account for this endpoint.",
             "content": {
               "application/json": {
                 "schema": {
@@ -297,6 +859,16 @@
               }
             }
           },
+          "403": {
+            "description": "Wrong kind of account for this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No account with that name.",
             "content": {
@@ -368,6 +940,16 @@
           },
           "401": {
             "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Wrong kind of account for this endpoint.",
             "content": {
               "application/json": {
                 "schema": {
@@ -484,6 +1066,16 @@
               }
             }
           },
+          "403": {
+            "description": "Wrong kind of account for this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No account with that name.",
             "content": {
@@ -546,6 +1138,16 @@
               }
             }
           },
+          "403": {
+            "description": "Wrong kind of account for this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No account with that name.",
             "content": {
@@ -562,42 +1164,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBasic": []
-          }
-        ]
-      }
-    },
-    "/fees": {
-      "get": {
-        "tags": [
-          "Bank"
-        ],
-        "summary": "Get the price list, limits and interest terms",
-        "operationId": "get_fees_fees_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PriceList"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid credentials.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -673,6 +1239,39 @@
         ],
         "title": "AccountDetails"
       },
+      "AccountListItem": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "iban": {
+            "type": "string",
+            "title": "Iban"
+          },
+          "balance": {
+            "type": "number",
+            "title": "Balance"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "transaction_count": {
+            "type": "integer",
+            "title": "Transaction Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "iban",
+          "balance",
+          "currency",
+          "transaction_count"
+        ],
+        "title": "AccountListItem"
+      },
       "Balance": {
         "properties": {
           "balance": {
@@ -696,6 +1295,25 @@
           "currency"
         ],
         "title": "Balance"
+      },
+      "DepositRequest": {
+        "properties": {
+          "amount": {
+            "type": "number",
+            "maximum": 100000.0,
+            "minimum": 0.01,
+            "title": "Amount",
+            "description": "Fictional money to add, in RON.",
+            "examples": [
+              500.0
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "amount"
+        ],
+        "title": "DepositRequest"
       },
       "ErrorResponse": {
         "properties": {
@@ -828,6 +1446,44 @@
           "limits"
         ],
         "title": "PriceList"
+      },
+      "Principal": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "title": "Role",
+            "description": "`admin` or `customer`."
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Account holder name (customers only)."
+          },
+          "iban": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iban",
+            "description": "Own IBAN (customers only)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "title": "Principal"
       },
       "QuoteRequest": {
         "properties": {
@@ -1110,6 +1766,73 @@
         ],
         "title": "TransferMethod"
       },
+      "TransferRequest": {
+        "properties": {
+          "to_iban": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 5,
+            "title": "To Iban",
+            "description": "IBAN of the recipient (spaces allowed)."
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0.01,
+            "title": "Amount",
+            "description": "Amount to send, in RON.",
+            "examples": [
+              150.0
+            ]
+          },
+          "method": {
+            "$ref": "#/components/schemas/TransferMethod"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 140,
+            "title": "Description",
+            "default": "",
+            "examples": [
+              "Dinner split"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "to_iban",
+          "amount",
+          "method"
+        ],
+        "title": "TransferRequest"
+      },
+      "TransferResult": {
+        "properties": {
+          "transaction": {
+            "$ref": "#/components/schemas/Transaction",
+            "description": "Your outgoing transaction."
+          },
+          "recipient_name": {
+            "type": "string",
+            "title": "Recipient Name"
+          },
+          "fee": {
+            "type": "number",
+            "title": "Fee"
+          },
+          "balance_after": {
+            "type": "number",
+            "title": "Balance After"
+          }
+        },
+        "type": "object",
+        "required": [
+          "transaction",
+          "recipient_name",
+          "fee",
+          "balance_after"
+        ],
+        "title": "TransferResult"
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -1159,6 +1882,10 @@
     }
   },
   "tags": [
+    {
+      "name": "Customer",
+      "description": "Self-service endpoints for a signed-in customer (`/me`)."
+    },
     {
       "name": "Accounts",
       "description": "Account details and balance."

@@ -1,0 +1,62 @@
+{
+  "andrei.popescu": {
+    "iban": "RO49NRTH0000000000000001",
+    "salt": "d80115707bc44a1fd7bbff9553b99722",
+    "iterations": 100000,
+    "hash": "0a61649845072eb4a877fcfbab8f575bbd5f6abf7b51967796cea46203bee698"
+  },
+  "maria.ionescu": {
+    "iban": "RO12NRTH0000000000000002",
+    "salt": "567b9bbc902d22fd2d15aade38a5b050",
+    "iterations": 100000,
+    "hash": "bf1cf66588665730caa11a41e41e9e9440d841d85d73abe77350cdafcb13d990"
+  },
+  "elena.dumitrescu": {
+    "iban": "RO77NRTH0000000000000003",
+    "salt": "af37febb1e2acae3cd422ea64d32fc14",
+    "iterations": 100000,
+    "hash": "4e3ff8c2a6439be900b6414cbd476298b87002a33993a1d70b7b3ebde5ca05f7"
+  },
+  "mihai.stan": {
+    "iban": "RO35NRTH0000000000000004",
+    "salt": "16b4b2c2438fcd8bdd58c31fe4941fee",
+    "iterations": 100000,
+    "hash": "a483f20e3d2958ed06e4ba59c1e162c0b9cc7d7201701c04a39f6fce7a713d94"
+  },
+  "ioana.gheorghe": {
+    "iban": "RO08NRTH0000000000000005",
+    "salt": "accc5cac33b5b441e85547b37c727e9a",
+    "iterations": 100000,
+    "hash": "f172fdea59f2254e919e094ce0fc8b6ec28527bd112c778c9ee273d20443bd4f"
+  },
+  "radu.constantin": {
+    "iban": "RO63NRTH0000000000000006",
+    "salt": "495cc545cdf34e4382ae0e839adaba7e",
+    "iterations": 100000,
+    "hash": "211e7006db846218d9c5f221d609adcfe970673b528a890fc726cd0fae1c76bb"
+  },
+  "cristina.marin": {
+    "iban": "RO51NRTH0000000000000007",
+    "salt": "eff3bd10bbc88065ec13fda1121e6114",
+    "iterations": 100000,
+    "hash": "c2947e2ce16e93d5fd11e0e5fc049cd135bca6cffa34118bf22daa8606a5168f"
+  },
+  "alexandru.tudor": {
+    "iban": "RO29NRTH0000000000000008",
+    "salt": "89f98d4697c6bcbfcb032259cd788622",
+    "iterations": 100000,
+    "hash": "3ad326570c33e90916f8ad7ba522db339c8dc27f5888191d6e60513c5630db27"
+  },
+  "ana.munteanu": {
+    "iban": "RO94NRTH0000000000000009",
+    "salt": "45e7e78bfa59d9579fbdc9a22498474e",
+    "iterations": 100000,
+    "hash": "35aef9f8d6da4069a1b2fb240f901504dec1bfffe540286139968451e415191d"
+  },
+  "vlad.dobre": {
+    "iban": "RO46NRTH0000000000000010",
+    "salt": "d4c952ae343899e0300b6abf0cab5eeb",
+    "iterations": 100000,
+    "hash": "b185524f9bea79f8a5577218dfd905048622b97a4bd79810a4a573743d748716"
+  }
+}

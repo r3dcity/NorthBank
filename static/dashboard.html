@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>North Bank – Dashboard</title>
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --text:#1c2230; --muted:#667085; --line:#e4e7ec; --accent:#1f5eff; --pos:#0a7d4f; --neg:#c0392b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; align-items:center; justify-content:space-between; padding:12px 24px; background:var(--card); border-bottom:1px solid var(--line); }
+  header h1 { font-size:16px; margin:0; }
+  main { max-width:1200px; margin:0 auto; padding:20px 24px 48px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
+  .hidden { display:none !important; }
+  button { font:inherit; padding:7px 14px; border-radius:6px; border:1px solid var(--line); background:var(--card); cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  input, select { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:6px; width:100%; }
+  label { display:block; margin-bottom:12px; color:var(--muted); font-size:12px; }
+  label input { margin-top:4px; color:var(--text); }
+  #login { max-width:340px; margin:12vh auto 0; }
+  #login h2 { margin-top:0; }
+  .error { color:var(--neg); min-height:1.4em; margin:0 0 8px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi .v { font-size:22px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .kpi .l { color:var(--muted); font-size:12px; }
+  .layout { display:grid; grid-template-columns:minmax(300px,2fr) 3fr; gap:16px; align-items:start; }
+  @media (max-width:860px) { .layout { grid-template-columns:1fr; } }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:500; font-size:12px; cursor:pointer; user-select:none; white-space:nowrap; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  tbody tr.user { cursor:pointer; }
+  tbody tr.user:hover { background:#f0f4ff; }
+  tbody tr.user.active { background:#e5ecff; }
+  .pos { color:var(--pos); } .neg { color:var(--neg); }
+  .toolbar { display:flex; gap:8px; margin-bottom:10px; }
+  .detail h2 { margin:0 0 2px; font-size:18px; }
+  .detail .sub { color:var(--muted); margin-bottom:14px; font-variant-numeric:tabular-nums; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:10px; margin-bottom:14px; }
+  .stats div { background:var(--bg); border-radius:8px; padding:8px 10px; }
+  .stats .l { color:var(--muted); font-size:11px; }
+  .stats .v { font-weight:600; font-variant-numeric:tabular-nums; }
+  svg { width:100%; height:auto; display:block; margin-bottom:14px; }
+  .tabscroll { overflow-x:auto; }
+  .badge { display:inline-block; padding:1px 8px; border-radius:10px; background:var(--bg); font-size:11px; color:var(--muted); }
+  .actions { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+  @media (max-width:860px) { .actions { grid-template-columns:1fr; } }
+  .actions h3 { margin:0 0 10px; font-size:14px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .msg { min-height:1.4em; margin:8px 0 0; }
+  .msg.ok { color:var(--pos); } .msg.err { color:var(--neg); }
+  .hint { color:var(--muted); font-size:12px; margin:0 0 8px; }
+  .empty { color:var(--muted); padding:24px; text-align:center; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>North Bank · <span id="roleLabel">Dashboard</span></h1>
+  <div id="who" class="hidden"><span id="whoName" class="badge"></span> <button id="logout">Sign out</button></div>
+</header>
+
+<main>
+  <form id="login" class="card">
+    <h2>Sign in</h2>
+    <label>Username <input id="user" autocomplete="username" required autofocus></label>
+    <label>Password <input id="pass" type="password" autocomplete="current-password" required></label>
+    <p class="error" id="loginError"></p>
+    <button class="primary" type="submit" style="width:100%">Sign in</button>
+  </form>
+
+  <div id="app" class="hidden">
+    <div class="kpis">
+      <div class="card kpi"><div class="v" id="kCustomers">–</div><div class="l">Customers</div></div>
+      <div class="card kpi"><div class="v" id="kDeposits">–</div><div class="l">Total deposits</div></div>
+      <div class="card kpi"><div class="v" id="kAvg">–</div><div class="l">Average balance</div></div>
+      <div class="card kpi"><div class="v" id="kTx">–</div><div class="l">Transactions</div></div>
+    </div>
+
+    <div class="layout">
+      <section class="card">
+        <div class="toolbar"><input id="search" placeholder="Search by name or IBAN…" type="search"></div>
+        <div class="tabscroll">
+          <table>
+            <thead><tr>
+              <th data-sort="name">Customer</th>
+              <th data-sort="balance" class="num">Balance</th>
+              <th data-sort="transaction_count" class="num">Txns</th>
+            </tr></thead>
+            <tbody id="users"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card detail" id="detail">
+        <div class="empty">Select a customer to see their data.</div>
+      </section>
+    </div>
+  </div>
+
+  <div id="me" class="hidden">
+    <div class="actions">
+      <form class="card" id="depositForm">
+        <h3>Add money <span class="badge">simulated</span></h3>
+        <label>Amount (RON) <input id="depAmount" type="number" step="0.01" min="0.01" max="100000" required></label>
+        <button class="primary" type="submit">Add to balance</button>
+        <p class="msg" id="depMsg"></p>
+      </form>
+      <form class="card" id="sendForm">
+        <h3>Send money</h3>
+        <label>Recipient IBAN <input id="toIban" placeholder="RO12NRTH0000000000000002" required autocomplete="off"></label>
+        <div class="row">
+          <label>Amount (RON) <input id="sendAmount" type="number" step="0.01" min="0.01" required></label>
+          <label>Method <select id="sendMethod"></select></label>
+        </div>
+        <label>Note <input id="sendNote" maxlength="140" placeholder="Optional"></label>
+        <p class="hint" id="feeHint"></p>
+        <button class="primary" type="submit">Send</button>
+        <p class="msg" id="sendMsg"></p>
+      </form>
+    </div>
+    <section class="card detail" id="meDetail"><div class="empty">Loading…</div></section>
+  </div>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  let auth = null;               // Basic header, kept in memory only (never persisted)
+  let accounts = [];
+  let sort = { key: "name", dir: 1 };
+  let selected = null;
+  let loadToken = 0;
+
+  const money = (n, cur = "RON") =>
+    new Intl.NumberFormat("en-GB", { style: "currency", currency: cur }).format(n);
+  const dateFmt = iso => new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+
+  // Build DOM nodes with textContent so API data can never inject markup.
+  function el(tag, props = {}, ...kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else n.setAttribute(k, v);
+    }
+    kids.forEach(k => n.append(k));
+    return n;
+  }
+
+  class AuthError extends Error {}
+
+  async function api(path, params = {}) {
+    const qs = new URLSearchParams(params).toString();
+    const res = await fetch(path + (qs ? "?" + qs : ""), {
+      headers: { Authorization: auth, "X-Requested-With": "dashboard" },
+    });
+    if (res.status === 401) throw new AuthError("Invalid username or password");
+    if (!res.ok) {
+      let msg = res.statusText;
+      try { msg = (await res.json()).detail || msg; } catch {}
+      throw new Error(msg);
+    }
+    return res.json();
+  }
+
+  // ---------- auth ----------
+  let role = null, fees = null;
+
+  $("login").addEventListener("submit", async e => {
+    e.preventDefault();
+    const u = $("user").value, p = $("pass").value;
+    // btoa can't take non-Latin1; encode as UTF-8 first.
+    auth = "Basic " + btoa(String.fromCharCode(...new TextEncoder().encode(`${u}:${p}`)));
+    $("loginError").textContent = "";
+    try {
+      const who = await api("/whoami");
+      role = who.role;
+      if (role === "admin") accounts = await api("/accounts");
+      else fees = await api("/fees");
+    } catch (err) {
+      auth = null;
+      $("loginError").textContent = err instanceof AuthError ? err.message : "Could not reach the API: " + err.message;
+      return;
+    }
+    $("pass").value = "";
+    $("whoName").textContent = u;
+    $("login").classList.add("hidden");
+    $("who").classList.remove("hidden");
+    if (role === "admin") {
+      $("roleLabel").textContent = "Admin dashboard";
+      $("app").classList.remove("hidden");
+      renderKpis(); renderUsers();
+    } else {
+      $("roleLabel").textContent = "My account";
+      $("me").classList.remove("hidden");
+      setupCustomer();
+      loadMe();
+    }
+  });
+
+  $("logout").addEventListener("click", () => {
+    auth = null; role = null; accounts = []; selected = null; loadToken++;
+    for (const id of ["app", "me", "who"]) $(id).classList.add("hidden");
+    $("login").classList.remove("hidden");
+    $("roleLabel").textContent = "Dashboard";
+    $("detail").replaceChildren(el("div", { class: "empty", text: "Select a customer to see their data." }));
+    $("meDetail").replaceChildren(el("div", { class: "empty", text: "Loading…" }));
+    for (const id of ["depMsg", "sendMsg"]) $(id).textContent = "";
+    $("depositForm").reset(); $("sendForm").reset();
+  });
+
+  // ---------- overview ----------
+  function renderKpis() {
+    const total = accounts.reduce((s, a) => s + a.balance, 0);
+    $("kCustomers").textContent = accounts.length;
+    $("kDeposits").textContent = money(total);
+    $("kAvg").textContent = accounts.length ? money(total / accounts.length) : "–";
+    $("kTx").textContent = accounts.reduce((s, a) => s + a.transaction_count, 0);
+  }
+
+  function renderUsers() {
+    const q = $("search").value.trim().toLowerCase();
+    const rows = accounts
+      .filter(a => !q || a.name.toLowerCase().includes(q) || a.iban.toLowerCase().includes(q))
+      .sort((a, b) => {
+        const x = a[sort.key], y = b[sort.key];
+        return (typeof x === "string" ? x.localeCompare(y) : x - y) * sort.dir;
+      });
+    const body = $("users");
+    body.replaceChildren(...rows.map(a => {
+      const tr = el("tr", { class: "user" + (a.name === selected ? " active" : "") },
+        el("td", {}, el("div", { text: a.name }), el("div", { class: "badge", text: a.iban })),
+        el("td", { class: "num", text: money(a.balance, a.currency) }),
+        el("td", { class: "num", text: a.transaction_count }));
+      tr.addEventListener("click", () => selectUser(a.name));
+      return tr;
+    }));
+    if (!rows.length) body.append(el("tr", {}, el("td", { colspan: 3, class: "empty", text: "No matching customers." })));
+  }
+
+  $("search").addEventListener("input", renderUsers);
+  document.querySelectorAll("th[data-sort]").forEach(th => th.addEventListener("click", () => {
+    const k = th.dataset.sort;
+    sort = { key: k, dir: sort.key === k ? -sort.dir : 1 };
+    renderUsers();
+  }));
+
+  // ---------- per-user detail ----------
+  async function selectUser(name) {
+    selected = name; renderUsers();
+    const token = ++loadToken;
+    const box = $("detail");
+    box.replaceChildren(el("div", { class: "empty", text: "Loading…" }));
+    try {
+      const [account, summary, txns] = await Promise.all([
+        api("/account", { name }),
+        api("/transactions-summary", { name }),
+        fetchAllTransactions("/transactions", { name }),
+      ]);
+      if (token !== loadToken) return;   // a newer selection (or sign-out) superseded this one
+      renderDetail(account, summary, txns);
+    } catch (err) {
+      if (token !== loadToken) return;
+      box.replaceChildren(el("div", { class: "empty neg", text: "Failed to load: " + err.message }));
+    }
+  }
+
+  async function fetchAllTransactions(path, params) {
+    const all = []; let total = Infinity;
+    while (all.length < total) {
+      const page = await api(path, { ...params, limit: 100, offset: all.length });
+      total = page.total;
+      if (!page.transactions.length) break;
+      all.push(...page.transactions);
+    }
+    return all;   // newest first
+  }
+
+  function stat(label, value, cls = "") {
+    return el("div", {}, el("div", { class: "l", text: label }), el("div", { class: "v " + cls, text: value }));
+  }
+
+  function renderDetail(a, s, txns, box = $("detail")) {
+    const cur = a.currency;
+    const typeSel = el("select", {}, el("option", { value: "", text: "All types" }),
+      ...["incoming_transfer", "outgoing_transfer", "fee", "interest"].map(t =>
+        el("option", { value: t, text: t.replace("_", " ") })));
+    const tbody = el("tbody");
+    const draw = () => {
+      const rows = txns.filter(t => !typeSel.value || t.type === typeSel.value);
+      tbody.replaceChildren(...rows.map(t => el("tr", {},
+        el("td", { text: dateFmt(t.date) }),
+        el("td", {}, el("div", { text: t.counterparty }), el("div", { class: "badge", text: t.description })),
+        el("td", {}, el("span", { class: "badge", text: t.type.replace("_", " ") + (t.method ? " · " + t.method : "") })),
+        el("td", { class: "num " + (t.amount < 0 ? "neg" : "pos"), text: money(t.amount, t.currency) }),
+        el("td", { class: "num", text: money(t.balance_after, t.currency) }))));
+      if (!rows.length) tbody.append(el("tr", {}, el("td", { colspan: 5, class: "empty", text: "No transactions." })));
+    };
+    typeSel.addEventListener("change", draw);
+
+    box.replaceChildren(
+      el("h2", { text: a.name }),
+      el("div", { class: "sub", text: `${a.iban} · ${a.bic} · customer since ${a.opened_on}` }),
+      el("div", { class: "stats" },
+        stat("Balance", money(a.balance, cur)),
+        stat("Money in", money(s.total_in, cur), "pos"),
+        stat("Money out", money(s.total_out, cur), "neg"),
+        stat("Fees paid", money(s.fees, cur)),
+        stat("Interest", money(s.interest, cur)),
+        stat("Net change", money(s.net_change, cur), s.net_change < 0 ? "neg" : "pos")),
+      balanceChart(txns),
+      el("div", { class: "toolbar" }, typeSel),
+      el("div", { class: "tabscroll" }, el("table", {},
+        el("thead", {}, el("tr", {},
+          el("th", { text: "Date" }), el("th", { text: "Counterparty" }), el("th", { text: "Type" }),
+          el("th", { class: "num", text: "Amount" }), el("th", { class: "num", text: "Balance" }))),
+        tbody)));
+    draw();
+  }
+
+  // Balance-over-time step chart in plain SVG (no libraries).
+  function balanceChart(txns) {
+    const NS = "http://www.w3.org/2000/svg";
+    const mk = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
+    const pts = [...txns].reverse().map(t => ({ x: new Date(t.date).getTime(), y: t.balance_after }));
+    const W = 600, H = 170, L = 8, R = 8, T = 12, B = 22;
+    const svg = mk("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Balance over time" });
+    if (pts.length < 2) return svg;
+    const x0 = pts[0].x, x1 = pts[pts.length - 1].x;
+    const ys = pts.map(p => p.y), lo = Math.min(0, ...ys), hi = Math.max(...ys) || 1;
+    const sx = x => L + (x1 === x0 ? 0 : (x - x0) / (x1 - x0)) * (W - L - R);
+    const sy = y => T + (1 - (y - lo) / (hi - lo)) * (H - T - B);
+    // step line: balance holds until the next transaction
+    let d = `M${sx(pts[0].x)},${sy(pts[0].y)}`;
+    for (let i = 1; i < pts.length; i++) d += ` H${sx(pts[i].x)} V${sy(pts[i].y)}`;
+    svg.append(
+      mk("line", { x1: L, x2: W - R, y1: sy(0), y2: sy(0), stroke: "#e4e7ec" }),
+      mk("path", { d, fill: "none", stroke: "#1f5eff", "stroke-width": 2, "stroke-linejoin": "round" }));
+    const label = (x, anchor, text) => { const t = mk("text", { x, y: H - 6, "text-anchor": anchor, "font-size": 11, fill: "#667085" }); t.textContent = text; return t; };
+    const f = ms => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+    svg.append(label(L, "start", f(x0)), label(W - R, "end", f(x1)));
+    const peak = mk("text", { x: L, y: 10, "font-size": 11, fill: "#667085" });
+    peak.textContent = "Peak " + money(Math.max(...ys));
+    svg.append(peak);
+    return svg;
+  }
+  // ---------- customer view ----------
+  function setupCustomer() {
+    $("sendMethod").replaceChildren(...Object.entries(fees.transfer_fees).map(([m, f]) =>
+      el("option", { value: m, text: `${m} (${f ? money(f) + " fee" : "free"})` })));
+    updateFeeHint();
+  }
+
+  function updateFeeHint() {
+    const fee = fees.transfer_fees[$("sendMethod").value] ?? 0;
+    const amt = Number($("sendAmount").value) || 0;
+    $("feeHint").textContent = amt > 0 ? `Fee ${money(fee)} · total debit ${money(amt + fee)}` :
+      `Limits: ${money(fees.limits.per_transfer)} per transfer, ${money(fees.limits.instant_per_transfer)} instant.`;
+  }
+  $("sendAmount").addEventListener("input", updateFeeHint);
+  $("sendMethod").addEventListener("change", updateFeeHint);
+
+  async function loadMe() {
+    const token = ++loadToken;
+    try {
+      const [account, summary, txns] = await Promise.all([
+        api("/me/account"), api("/me/transactions-summary"), fetchAllTransactions("/me/transactions", {}),
+      ]);
+      if (token !== loadToken) return;
+      renderDetail(account, summary, txns, $("meDetail"));
+    } catch (err) {
+      if (token === loadToken) $("meDetail").replaceChildren(el("div", { class: "empty neg", text: "Failed to load: " + err.message }));
+    }
+  }
+
+  async function post(path, body) {
+    const res = await fetch(path, {
+      method: "POST",
+      headers: { Authorization: auth, "X-Requested-With": "dashboard", "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (res.status === 401) throw new AuthError("Session expired, please sign in again");
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail :
+      Array.isArray(data.detail) ? data.detail.map(d => d.msg).join("; ") : res.statusText);
+    return data;
+  }
+
+  // Runs an action with the submit button disabled (prevents double-submits) and shows the outcome in `msg`.
+  async function submit(form, msg, action) {
+    const btn = form.querySelector("button[type=submit]");
+    btn.disabled = true; msg.className = "msg"; msg.textContent = "";
+    try {
+      msg.textContent = await action();
+      msg.className = "msg ok";
+      form.reset(); updateFeeHint();
+      await loadMe();
+    } catch (err) {
+      msg.textContent = err.message; msg.className = "msg err";
+    } finally { btn.disabled = false; }
+  }
+
+  $("depositForm").addEventListener("submit", e => {
+    e.preventDefault();
+    submit(e.target, $("depMsg"), async () => {
+      const t = await post("/me/deposit", { amount: Number($("depAmount").value) });
+      return `Added ${money(t.amount)}. New balance ${money(t.balance_after)}.`;
+    });
+  });
+
+  $("sendForm").addEventListener("submit", e => {
+    e.preventDefault();
+    submit(e.target, $("sendMsg"), async () => {
+      const r = await post("/me/transfers", {
+        to_iban: $("toIban").value, amount: Number($("sendAmount").value),
+        method: $("sendMethod").value, description: $("sendNote").value,
+      });
+      return `Sent ${money(-r.transaction.amount)} to ${r.recipient_name}` +
+        (r.fee ? ` (fee ${money(r.fee)})` : "") + `. New balance ${money(r.balance_after)}.`;
+    });
+  });
+})();
+</script>
+
+<!-- Kaigentic chat widget -->
+<script src="https://kaigentic-demo.kitsys.net/public/agent-chat/resources/kaigentic-chat-orchestrator.js"></script>
+<script>
+  KaigenticChat.init({
+    channelChatUrl: 'https://kaigentic-demo.kitsys.net/chat/c/mTWQbjiUZKZ-6vL1uE5_k5xWfz0F55MX95rOoHgE7WJQXzbqhz_dE3xl6-69a5OSLJCsRfkWogtjyo1tNhxG8L-yCjO3FXj1CmirHN1brJim2voZGGfc7BY_pYp8Uhs',
+  });
+</script>
+</body>
+</html>
